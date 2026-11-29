@@ -27,7 +27,7 @@ public class Battlefield {
 
     /**
      * Свободна ли клетка для танка: в границах, нет танка,
-     * нет препятствия с {@code blocksMovement}.
+     * нет препятствия с {@link ObstacleType#blocksMovement()}.
      */
     public boolean isFree(Position p) {
         if (!inBounds(p)) return false;
