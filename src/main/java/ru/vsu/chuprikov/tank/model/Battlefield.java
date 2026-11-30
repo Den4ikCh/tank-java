@@ -150,4 +150,8 @@ public class Battlefield {
     public int height() {
         return height;
     }
+
+    public List<Obstacle> obstacles() {
+        return List.copyOf(obstacles.values());
+    }
 }
