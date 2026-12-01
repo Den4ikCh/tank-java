@@ -25,41 +25,26 @@ public class AggressiveStrategy implements TankStrategy {
 
         // 2. Иначе — ближайший враг
         Position enemy = view.enemyPositions().stream()
-                .min(Comparator.comparingInt(p -> manhattan(self.position(), p)))
+                .min(Comparator.comparingInt(p -> p.manhattanTo(self.position())))
                 .orElse(null);
         if (enemy == null) {
             return new Action.Fire();
         }
 
         // 3. Повернуть башню в сторону врага
-        Direction toEnemy = directionTo(self.position(), enemy);
+        Direction toEnemy = self.position().directionTo(enemy);
         if (toEnemy != null && toEnemy != self.turretDirection()) {
             return new Action.Rotate(toEnemy);
         }
 
         // 4. Ехать в сторону врага
         Position delta = stepToward(self.position(), enemy);
-        if (delta != null && view.isFree(self.position().move(delta.x(), delta.y()))) {
+        if (view.isFree(self.position().move(delta.x(), delta.y()))) {
             return new Action.Move(delta);
         }
 
         // 5. Иначе — стрелять
         return new Action.Fire();
-    }
-
-    private int manhattan(Position a, Position b) {
-        return Math.abs(a.x() - b.x()) + Math.abs(a.y() - b.y());
-    }
-
-    private Direction directionTo(Position from, Position to) {
-        int dx = Integer.signum(to.x() - from.x());
-        int dy = Integer.signum(to.y() - from.y());
-        if (dx != 0 && dy != 0) return null;
-        if (dx > 0) return Direction.RIGHT;
-        if (dx < 0) return Direction.LEFT;
-        if (dy > 0) return Direction.DOWN;
-        if (dy < 0) return Direction.UP;
-        return null;
     }
 
     private Position stepToward(Position from, Position to) {

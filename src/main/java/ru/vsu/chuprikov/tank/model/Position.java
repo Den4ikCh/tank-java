@@ -20,4 +20,18 @@ public record Position(int x, int y) {
     public Position move(int dx, int dy) {
         return new Position(x + dx, y + dy);
     }
+
+    /** Манхэттен-расстояние до другой позиции. */
+    public int manhattanTo(Position other) {
+        return Math.abs(x - other.x) + Math.abs(y - other.y);
+    }
+
+    /** Направление от этой позиции к другой по одной оси, или null если по диагонали. */
+    public Direction directionTo(Position other) {
+        if (other.x > x) return Direction.RIGHT;
+        if (other.x < x) return Direction.LEFT;
+        if (other.y > y) return Direction.DOWN;
+        if (other.y < y) return Direction.UP;
+        return null;
+    }
 }
