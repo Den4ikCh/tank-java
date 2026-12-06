@@ -24,3 +24,11 @@
 
 ## Управление
 `Demo` — полный бой: движение, выстрел, урон, уничтожение, GameOver.
+
+## 3 аттестация
+
+- **Боты** (`ru.vsu.chuprikov.tank.bot`): паттерн «Стратегия» — `TankStrategy` + `AggressiveStrategy`, `DefensiveStrategy`, `SniperStrategy`. Бот видит только `BattleView` (read-only), не видит HP/патроны врагов.
+- **Турнир** (`ru.vsu.chuprikov.tank.tournament`): `Tournament` — прогон партий между стратегиями, статистика через Stream API.
+- **JSON** (`ru.vsu.chuprikov.tank.json`): `BattleSerializer` — save/load состояния (Jackson), `BattleSnapshot` — DTO.
+- **Повтор из журнала**: `BattleReplay` — проигрывает `List<BattleEvent>` с начального состояния, конечная позиция совпадает.
+- **Продолжить партию**: `BattleService.fromSnapshot(snapshot)` — восстановить и играть дальше.
