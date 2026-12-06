@@ -14,22 +14,31 @@ public class Tank extends Entity implements Movable {
     private Direction turretDirection; // Направление башни (куда стреляем)
 
     public Tank(String id, Position position, Direction direction, int maxHealth, int armor, int ammunition, int speed) {
+        this(id, position, direction, maxHealth, maxHealth, armor, ammunition, speed);
+    }
+
+    /** Конструктор для восстановления из снимка: health задаётся явно. */
+    public Tank(String id, Position position, Direction direction,
+                int maxHealth, int health, int armor, int ammunition, int speed) {
         super(id, position);
         this.turretDirection = Objects.requireNonNull(direction, "turretDirection");
         if (maxHealth <= 0) {
             throw new IllegalArgumentException("maxHealth должен быть > 0");
         }
+        if (health < 0 || health > maxHealth) {
+            throw new IllegalArgumentException("health вне [0, maxHealth]");
+        }
         if (armor < 0) {
-            throw new IllegalArgumentException("armor не может быть отрицательной");
+            throw new IllegalArgumentException("armor < 0");
         }
         if (ammunition < 0) {
-            throw new IllegalArgumentException("ammunition не может быть отрицательной");
+            throw new IllegalArgumentException("ammunition < 0");
         }
         if (speed < 0) {
-            throw new IllegalArgumentException("speed не может быть отрицательной");
+            throw new IllegalArgumentException("speed < 0");
         }
         this.maxHealth = maxHealth;
-        this.health = maxHealth;
+        this.health = health;
         this.armor = armor;
         this.ammunition = ammunition;
         this.speed = speed;

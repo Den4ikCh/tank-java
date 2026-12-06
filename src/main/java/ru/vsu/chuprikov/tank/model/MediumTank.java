@@ -10,7 +10,13 @@ public final class MediumTank extends Tank {
         super(id, position, direction, 40, 3, 15, 2);
     }
 
-    @Override public int shotDamage() {
+    /** Конструктор для восстановления из снимка: health задаётся явно. */
+    public MediumTank(String id, Position position, Direction direction, int health, int ammunition) {
+        super(id, position, direction, 40, health, 3, ammunition, 2);
+    }
+
+    @Override
+    public int shotDamage() {
         return 10;
     }
 }

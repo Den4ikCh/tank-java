@@ -10,6 +10,11 @@ public final class LightTank extends Tank {
         super(id, position, direction, 20, 1, 10, 3);
     }
 
+    /** Конструктор для восстановления из снимка: health задаётся явно. */
+    public LightTank(String id, Position position, Direction direction, int health, int ammunition) {
+        super(id, position, direction, 20, health, 1, ammunition, 3);
+    }
+
     @Override
     public int shotDamage() {
         return 5;

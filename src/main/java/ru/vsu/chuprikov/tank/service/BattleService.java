@@ -2,6 +2,8 @@ package ru.vsu.chuprikov.tank.service;
 
 import ru.vsu.chuprikov.tank.event.*;
 import ru.vsu.chuprikov.tank.exception.InvalidMoveException;
+import ru.vsu.chuprikov.tank.json.BattleReplay;
+import ru.vsu.chuprikov.tank.json.BattleSnapshot;
 import ru.vsu.chuprikov.tank.model.Battlefield;
 import ru.vsu.chuprikov.tank.model.Direction;
 import ru.vsu.chuprikov.tank.model.Position;
@@ -12,12 +14,14 @@ import java.util.*;
 public class BattleService {
     private final Battlefield battlefield;
     private final Random random;
+    private final long seed;
     private final List<BattleEvent> events;
     private int turn;
 
     public BattleService(Battlefield battlefield, long seed) {
         this.battlefield = Objects.requireNonNull(battlefield, "battlefield");
         this.random = new Random(seed);
+        this.seed = seed;
         this.events = new ArrayList<>();
         this.turn = 0;
     }
@@ -27,8 +31,16 @@ public class BattleService {
         return List.copyOf(events);
     }
 
+    public long seed() {
+        return seed;
+    }
+
     public int turn() {
         return turn;
+    }
+
+    public Battlefield battlefield() {
+        return battlefield;
     }
 
     /**
@@ -139,5 +151,14 @@ public class BattleService {
     public Optional<String> winnerId() {
         List<Tank> alive = battlefield.aliveTanks();
         return alive.size() == 1 ? Optional.of(alive.getFirst().id()) : Optional.empty();
+    }
+
+    /** Восстанавливает сервис из снимка для продолжения партии. */
+    public static BattleService fromSnapshot(BattleSnapshot snap) {
+        Battlefield field = new BattleReplay().restoreField(snap);
+        BattleService s = new BattleService(field, snap.seed());
+        s.turn = snap.turn();
+        s.events.addAll(snap.events());
+        return s;
     }
 }
