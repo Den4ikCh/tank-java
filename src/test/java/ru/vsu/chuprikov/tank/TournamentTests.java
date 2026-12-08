@@ -68,4 +68,23 @@ class TournamentTests {
             return new Action.Move(new Position(-1, 0));
         }
     }
+
+    @Test
+    void tournament_parallelAndSequentialGiveSameResult() {
+        List<TankStrategy> strategies = List.of(
+                new AggressiveStrategy(),
+                new DefensiveStrategy(),
+                new SniperStrategy()
+        );
+
+        TournamentResult sequential =
+                new Tournament(10, 10, 42L, 1).run(strategies, 10);
+
+        TournamentResult parallel =
+                new Tournament(10, 10, 42L, 4).run(strategies, 10);
+
+        assertEquals(sequential.totalGames(), parallel.totalGames());
+        assertEquals(sequential.stats(), parallel.stats());
+    }
+
 }

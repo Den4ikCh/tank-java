@@ -89,9 +89,10 @@ public class BattleService {
         }
         Direction previousDirection = tank.turretDirection();
 
+        tank.rotateTurret(newDir);
+
         int before = events.size();
         turn++;
-        tank.rotateTurret(newDir);
         events.add(new TankRotated(turn, tankId, previousDirection, newDir));
 
         return List.copyOf(events.subList(before, events.size()));
@@ -115,9 +116,10 @@ public class BattleService {
         }
 
         int before = events.size();
-        turn++;
 
         shooter.spendAmmo();
+        turn++;
+
         String shellId = "S" + turn;
         events.add(new ShellFired(turn, tankId, shellId));
 

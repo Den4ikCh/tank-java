@@ -259,4 +259,37 @@ class TankTests {
         }
         assertEquals(s1.events().size(), s2.events().size());
     }
+
+    @Test
+    void service_fire_withoutAmmo_doesNotAdvanceTurn() {
+        Battlefield field = emptyField();
+        field.addTank(light("A", 0, 0, Direction.UP));
+        field.addTank(light("B", 9, 9, Direction.LEFT));
+
+        BattleService service = new BattleService(field, 42L);
+
+        for (int i = 0; i < 10; i++) {
+            service.fire("A");
+        }
+
+        assertEquals(10, service.turn());
+
+        assertThrows(IllegalStateException.class, () -> service.fire("A"));
+
+        assertEquals(10, service.turn());
+    }
+
+    @Test
+    void service_rotateWithNullDirection_doesNotAdvanceTurn() {
+        Battlefield field = emptyField();
+        field.addTank(light("A", 0, 0, Direction.RIGHT));
+
+        BattleService service = new BattleService(field, 42L);
+
+        assertThrows(NullPointerException.class,
+                () -> service.rotateTankTurret("A", null));
+
+        assertEquals(0, service.turn());
+        assertTrue(service.events().isEmpty());
+    }
 }

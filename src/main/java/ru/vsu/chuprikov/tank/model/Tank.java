@@ -11,7 +11,7 @@ public class Tank extends Entity implements Movable {
     private final int armor;
     private int ammunition;
     private final int speed;
-    private Direction turretDirection; // Направление башни (куда стреляем)
+    private Direction turretDirection;
 
     public Tank(String id, Position position, Direction direction, int maxHealth, int armor, int ammunition, int speed) {
         this(id, position, direction, maxHealth, maxHealth, armor, ammunition, speed);
