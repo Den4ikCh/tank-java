@@ -2,6 +2,7 @@ package ru.vsu.chuprikov.tank;
 
 import org.junit.jupiter.api.Test;
 import ru.vsu.chuprikov.tank.bot.*;
+import ru.vsu.chuprikov.tank.model.Position;
 import ru.vsu.chuprikov.tank.tournament.Tournament;
 import ru.vsu.chuprikov.tank.tournament.TournamentResult;
 
@@ -47,5 +48,24 @@ class TournamentTests {
 
         assertTrue(r.stats().containsKey("AggressiveStrategy"));
         assertTrue(r.stats().containsKey("DefensiveStrategy"));
+    }
+
+    @Test
+    void tournament_invalidMoveGivesOpponentWin() {
+        TankStrategy invalid = new InvalidStrategy();
+        TournamentResult result = new Tournament(10, 10, 42L)
+                .run(List.of(invalid, new AggressiveStrategy()), 1);
+
+        System.out.println("Стратегии: " + result.stats().keySet());
+
+        assertEquals(1, result.stats().get("AggressiveStrategy").wins());
+        assertEquals(1, result.stats().get(invalid.getClass().getSimpleName()).losses());
+    }
+
+    private static class InvalidStrategy implements TankStrategy {
+        @Override
+        public Action decide(BattleView view) {
+            return new Action.Move(new Position(-1, 0));
+        }
     }
 }

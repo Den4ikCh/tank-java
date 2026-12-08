@@ -46,6 +46,7 @@ public class Tournament {
         Battlefield field = new Battlefield(width, height);
         Tank tankA = new MediumTank("A", new Position(0, 0), Direction.RIGHT);
         Tank tankB = new MediumTank("B", new Position(width - 1, height - 1), Direction.LEFT);
+
         field.addTank(tankA);
         field.addTank(tankB);
 
@@ -53,27 +54,39 @@ public class Tournament {
         BotRunner runner = new BotRunner(service);
 
         int turns = 0;
-        int maxTurns = 200; // защита от бесконечного цикла
+        int maxTurns = 200;
+        String winner = null;
 
         while (!service.isGameOver() && turns < maxTurns) {
             try {
-                // A ходит
                 runner.step(a, new BattleViewImpl(field, tankA));
                 turns++;
-                if (service.isGameOver()) break;
-                // B ходит
+            } catch (InvalidMoveException | IllegalStateException e) {
+                winner = name(b);
+                break;
+            }
+
+            if (service.isGameOver()) break;
+
+            try {
                 runner.step(b, new BattleViewImpl(field, tankB));
                 turns++;
-            } catch (InvalidMoveException e) {
-                // недопустимый ход — считаем как проигрыш того, кто ходил
-                // для простоты: прерываем партию, победитель — другой
+            } catch (InvalidMoveException | IllegalStateException e) {
+                winner = name(a);
                 break;
             }
         }
 
-        String winner = service.winnerId().orElse(null);
+        if (winner == null) {
+            String winnerId = service.winnerId().orElse(null);
+
+            if ("A".equals(winnerId)) winner = name(a);
+            if ("B".equals(winnerId)) winner = name(b);
+        }
+
         return new GameRecord(name(a), name(b), winner, turns);
     }
+
 
     /** Агрегация через Stream API. */
     private TournamentResult aggregate(List<GameRecord> records) {

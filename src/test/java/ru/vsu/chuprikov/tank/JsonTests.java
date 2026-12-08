@@ -80,6 +80,40 @@ class JsonTests {
     }
 
     @Test
+    void restore_preservesRandomSequence() throws Exception {
+        Battlefield field = new Battlefield(10, 10);
+        field.addTank(new LightTank("A", new Position(0, 0), Direction.RIGHT));
+        field.addTank(new MediumTank("B", new Position(1, 0), Direction.LEFT));
+
+        BattleService original = new BattleService(field, 42L);
+
+        original.fire("A");
+
+        File file = tempDir.resolve("random-battle.json").toFile();
+        BattleSerializer serializer = new BattleSerializer();
+        serializer.save(field, original, file);
+
+        BattleSnapshot snapshot = serializer.load(file);
+        BattleService restored = BattleService.fromSnapshot(snapshot);
+
+        original.fire("A");
+        restored.fire("A");
+
+        int originalHealth = original.battlefield()
+                .tankById("B").orElseThrow().health();
+
+        int restoredHealth = restored.battlefield()
+                .tankById("B").orElseThrow().health();
+
+        assertEquals(originalHealth, restoredHealth);
+        assertEquals(
+                original.battlefield().tankById("A").orElseThrow().ammunition(),
+                restored.battlefield().tankById("A").orElseThrow().ammunition()
+        );
+        assertEquals(original.turn(), restored.turn());
+    }
+
+    @Test
     void restore_preservesExactTankState() throws Exception {
         Battlefield field = new Battlefield(10, 10);
 
