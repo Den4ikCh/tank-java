@@ -18,7 +18,7 @@ public class Battlefield {
         this.width = width;
         this.height = height;
         this.obstacles = new HashMap<>();
-        this.tanks = new LinkedHashMap<>(); //порядок добавления сохраняется -> порядок хода тоже сохраняется
+        this.tanks = new LinkedHashMap<>();
     }
 
     public boolean inBounds(Position p) {
@@ -141,6 +141,13 @@ public class Battlefield {
         return tanks.values().stream().
                 filter(x -> !x.isDestroyed()).
                 toList();
+    }
+
+    /**
+     * Возвращает всех танков, включая уничтоженных.
+     */
+    public List<Tank> allTanks() {
+        return List.copyOf(tanks.values());
     }
 
     public int width() {

@@ -23,7 +23,7 @@ public class BattleSerializer {
         BattleSnapshot snapshot = new BattleSnapshot(
                 field.width(),
                 field.height(),
-                field.aliveTanks().stream().map(TankSnapshot::from).toList(),
+                field.allTanks().stream().map(TankSnapshot::from).toList(),
                 field.obstacles().stream().map(ObstacleSnapshot::from).toList(),
                 service.turn(),
                 service.seed(),

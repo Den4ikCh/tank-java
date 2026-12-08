@@ -87,10 +87,13 @@ public class BattleService {
         if (tank.isDestroyed()) {
             throw new IllegalStateException("Танк " + tankId + " уничтожен");
         }
+        Direction previousDirection = tank.turretDirection();
+
         int before = events.size();
         turn++;
         tank.rotateTurret(newDir);
-        events.add(new TankRotated(turn, tankId, newDir));
+        events.add(new TankRotated(turn, tankId, previousDirection, newDir));
+
         return List.copyOf(events.subList(before, events.size()));
     }
 
@@ -153,12 +156,24 @@ public class BattleService {
         return alive.size() == 1 ? Optional.of(alive.getFirst().id()) : Optional.empty();
     }
 
-    /** Восстанавливает сервис из снимка для продолжения партии. */
+    /**
+     * Восстанавливает сервис из снимка для продолжения партии.
+     */
     public static BattleService fromSnapshot(BattleSnapshot snap) {
         Battlefield field = new BattleReplay().restoreField(snap);
-        BattleService s = new BattleService(field, snap.seed());
-        s.turn = snap.turn();
-        s.events.addAll(snap.events());
-        return s;
+        BattleService service = new BattleService(field, snap.seed());
+
+        service.turn = snap.turn();
+        service.events.addAll(snap.events());
+
+        long randomCalls = snap.events().stream()
+                .filter(e -> e instanceof TankDamaged)
+                .count();
+
+        for (long i = 0; i < randomCalls; i++) {
+            service.random.nextDouble();
+        }
+
+        return service;
     }
 }

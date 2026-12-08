@@ -78,4 +78,45 @@ class JsonTests {
                 replayed.battlefield().tankById("A").orElseThrow().turretDirection()
         );
     }
+
+    @Test
+    void restore_preservesExactTankState() throws Exception {
+        Battlefield field = new Battlefield(10, 10);
+
+        LightTank a = new LightTank(
+                "A", new Position(2, 3), Direction.DOWN
+        );
+        LightTank b = new LightTank(
+                "B", new Position(8, 8), Direction.LEFT
+        );
+
+        a.spendAmmo();
+        a.spendAmmo();
+        b.takeDamage(100);
+
+        field.addTank(a);
+        field.addTank(b);
+
+        BattleService service = new BattleService(field, 42L);
+
+        File file = tempDir.resolve("battle.json").toFile();
+        BattleSerializer serializer = new BattleSerializer();
+        serializer.save(field, service, file);
+
+        BattleSnapshot snapshot = serializer.load(file);
+        BattleService restored = BattleService.fromSnapshot(snapshot);
+
+        Tank restoredA = restored.battlefield().tankById("A").orElseThrow();
+        Tank restoredB = restored.battlefield().tankById("B").orElseThrow();
+
+        assertEquals(new Position(2, 3), restoredA.position());
+        assertEquals(Direction.DOWN, restoredA.turretDirection());
+        assertEquals(8, restoredA.ammunition());
+
+        assertEquals(0, restoredB.health());
+        assertTrue(restoredB.isDestroyed());
+
+        assertEquals(2, restored.battlefield().allTanks().size());
+        assertEquals(1, restored.battlefield().aliveTanks().size());
+    }
 }
