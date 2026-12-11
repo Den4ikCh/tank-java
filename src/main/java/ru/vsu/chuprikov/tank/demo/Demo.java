@@ -91,6 +91,10 @@ public class Demo {
         field.addTank(tankA);
         field.addTank(tankB);
 
+        ConsoleRenderer renderer = new ConsoleRenderer();
+        System.out.println("Начальное состояние:");
+        System.out.print(renderer.renderField(field));
+
         BattleService battle = new BattleService(field, 42L);
         BotRunner runner = new BotRunner(battle);
 
@@ -110,6 +114,9 @@ public class Demo {
             runBotTurn(runner, strategyB,
                     new BattleViewImpl(field, tankB), "BOT-B");
         }
+
+        System.out.println("\nИтоговое состояние:");
+        System.out.print(renderer.renderField(field));
 
         System.out.println("\nРезультат боя ботов:");
         System.out.println("Ходов: " + battle.turn());
