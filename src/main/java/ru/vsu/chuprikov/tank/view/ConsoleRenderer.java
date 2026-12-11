@@ -8,14 +8,14 @@ import java.util.List;
 /** Печатает поле и события. Только вывод, никакой логики. */
 public class ConsoleRenderer {
 
-    /** Карта поля битвы. T — танк, # — стена, ○ — вода, | — укрытие, · — пусто. */
+    /** Карта поля битвы. T — танк (X — уничтоженный), # — стена, ○ — вода, | — укрытие, · — пусто. */
     public String renderField(Battlefield field) {
         StringBuilder sb = new StringBuilder();
         for (int y = 0; y < field.height(); y++) {
             for (int x = 0; x < field.width(); x++) {
                 Position p = new Position(x, y);
                 if (field.tankAt(p).isPresent()) {
-                    sb.append('T');
+                    sb.append(field.tankAt(p).get().isDestroyed() ? 'X' : 'T');
                 } else {
                     sb.append(field.obstacleAt(p)
                             .map(o -> switch (o.type()) {
